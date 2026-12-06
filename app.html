@@ -31,7 +31,7 @@ html.fu-gone main.wrap>section.card:not(#gone),html.fu-gone main.wrap>footer,htm
    이전에 받은 이름이 이 폰에 있으면 바로 보여줘요. (본문 아래쪽 스크립트가 이 요청 결과를 이어받아요) */
 (function(){try{
   var t=new URLSearchParams(location.search).get('t')||'';
-  if(!/^[A-Za-z0-9_-]{20,64}$/.test(t))return;
+  if(!/^(?:[A-Za-z0-9_-]{20,64}|[a-z]{3}[0-9]{3})$/.test(t))return;
   var cached='';try{cached=localStorage.getItem('sahajeil-followup:nm:'+t)||'';}catch(e){}
   if(cached){document.addEventListener('DOMContentLoaded',function(){var n=document.querySelector('h1 .nm');if(n)n.textContent=cached+'님';});}
   document.documentElement.className+=' fu-wait'; /* 삭제된 링크일 수 있어서, 확인되기 전까지 본문은 가려 둬요 */
@@ -704,7 +704,7 @@ var cur=1, docs=[false,false,false], err='', focusId=null, anim=null;
 /* 학원 전용 사이트 연동: 링크의 ?t=코드로 내 정보를 불러오고, 바뀔 때마다 저장해요.
    코드가 없으면(미리보기) 아무것도 불러오거나 보내지 않아요. 서버 함수: getFollowup / saveFollowup */
 var FU_API='https://us-central1-my-attendance-8122d.cloudfunctions.net';
-var FU_TOKEN=(function(){try{var t=new URLSearchParams(location.search).get('t')||'';return /^[A-Za-z0-9_-]{20,64}$/.test(t)?t:'';}catch(e){return '';}})();
+var FU_TOKEN=(function(){try{var t=new URLSearchParams(location.search).get('t')||'';return /^(?:[A-Za-z0-9_-]{20,64}|[a-z]{3}[0-9]{3})$/.test(t)?t:'';}catch(e){return '';}})();
 var fuQueue={},fuTimer=null;
 function fuCall(fn,body){
   return fetch(FU_API+'/'+fn,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(body),keepalive:true}).then(function(r){return r.json();});
