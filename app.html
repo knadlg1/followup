@@ -10,13 +10,13 @@
 <meta property="og:site_name" content="사하제일간호학원">
 <meta property="og:title" content="사하제일간호학원 수강 등록 안내">
 <meta property="og:description" content="국민내일배움카드 발급부터 수강 등록까지, 단계별로 안내해 드려요.">
-<meta property="og:image" content="https://knadlg1.github.io/followup/og-image-2.png">
+<meta property="og:image" content="https://m.sahanurse.com/og-image-2.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="사하제일간호학원 수강 등록 안내">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://knadlg1.github.io/followup/og-image-2.png">
-<meta property="og:url" content="https://knadlg1.github.io/followup/">
+<meta name="twitter:image" content="https://m.sahanurse.com/og-image-2.png">
+<meta property="og:url" content="https://m.sahanurse.com/">
 <meta name="description" content="사하제일간호학원 수강 등록 안내">
 <link rel="preconnect" href="https://us-central1-my-attendance-8122d.cloudfunctions.net" crossorigin>
 <style>
@@ -700,6 +700,10 @@ var G24=(document.querySelector('img.g24')||{}).src||'';
 var steps=['학원 문의','내일배움카드 준비','수강신청','서류준비','결제 및 등록'];
 var docNames=['주민등록등본 1매','졸업증명서 1매','사진 2매'];
 var cur=1, docs=[false,false,false], err='', focusId=null, anim=null;
+/* 원장님이 이 학생에게만 정한 본인 부담금(없으면 null → 기본 금액 표시) */
+var FU_TOTAL=3116000, fuPay=null;
+function fuWon(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,',')+'원';}
+function fuPayRows(p){var t=Math.max(FU_TOTAL,p);return '<div class="row"><span>총 수강료</span><span>'+fuWon(t)+'</span></div><div class="row"><span>국비지원</span><span>'+fuWon(t-p)+'</span></div><div class="row em"><span>자비부담금</span><span>'+fuWon(p)+'</span></div>';}
 
 /* 학원 전용 사이트 연동: 링크의 ?t=코드로 내 정보를 불러오고, 바뀔 때마다 저장해요.
    코드가 없으면(미리보기) 아무것도 불러오거나 보내지 않아요. 서버 함수: getFollowup / saveFollowup */
@@ -766,6 +770,7 @@ if(FU_TOKEN){
       if(nm&&r.name){nm.textContent=r.name+'님';try{localStorage.setItem('sahajeil-followup:nm:'+FU_TOKEN,r.name);}catch(e){}}
       if(r.cls&&window.ttSelectClass)window.ttSelectClass(r.cls); /* 원장님이 링크 만들 때 고른 반(day=주간반, night=야간반)의 시간표를 먼저 보여줘요 */
       if(typeof r.cur==='number'&&r.cur>=0&&r.cur<=steps.length)cur=r.cur;
+      fuPay=typeof r.payAmount==='number'&&r.payAmount>=0?r.payAmount:null;
       if(r.docsDone&&r.docsDone.length===3)for(var i=0;i<3;i++)docs[i]=!!r.docsDone[i];
       if(typeof r.now==='number')seatSkew=r.now-Date.now();
       seat.notified=!!r.notified;
@@ -1418,9 +1423,9 @@ function body(i,active){
     return h;
   }
   if(i===4) return '<div style="margin-top:4px">'
-     +'<div class="row"><span>총 수강료</span><span>3,116,000원</span></div>'
-     +'<div class="row"><span>국비지원 75%</span><span>2,337,000원</span></div>'
-     +'<div class="row em"><span>자비부담금 25%</span><span>779,000원</span></div>'
+     +(typeof fuPay==='number'?fuPayRows(fuPay):'<div class="row"><span>총 수강료</span><span>3,116,000원</span></div>'
+       +'<div class="row"><span>국비지원 75%</span><span>2,337,000원</span></div>'
+       +'<div class="row em"><span>자비부담금 25%</span><span>779,000원</span></div>')
      +'<div class="btn2"><button type="button" class="lnk" onclick="openPop(\'notify\',this)">'+notifyBtnLabel()+'</button><button type="button" class="lnk pri" onclick="openPop(\'perk\',this)">특별한 혜택</button></div></div>';
   return '';
 }
