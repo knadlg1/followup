@@ -361,10 +361,17 @@ h2{font-size:calc(18px*var(--fk,1));font-weight:700;margin:0 0 10px}
 .lnk:focus-visible,.ghost:focus-visible{outline:3px solid #6fa396;outline-offset:2px}
 
 .dn{font-size:calc(16px*var(--fk,1));font-weight:500;margin:0}
-.dlist{margin-top:4px}
-.dli{display:flex;align-items:center;gap:10px;min-height:48px;padding:4px 0;border-bottom:1px dashed var(--line);cursor:pointer}
-.dli:last-child{border-bottom:none}
-.dli.on .dn{color:var(--ink-2);text-decoration:line-through}
+.dlist{margin:8px 0 0 -44px;display:flex;flex-direction:column;gap:8px}
+.dc{display:flex;align-items:center;gap:10px;min-height:76px;padding:10px;border:2px solid #24403c;border-radius:16px;background:var(--card);cursor:pointer}
+.dc.on{background:#ecf0ec}
+.dic{flex:none;width:48px;height:48px;border-radius:12px;background:#24403c;color:#fff;display:flex;align-items:center;justify-content:center}
+.dtx{flex:1;min-width:0}
+.dno{display:block;font-size:calc(12px*var(--fk,1));font-weight:800;letter-spacing:.08em;color:#8a7048;line-height:1.3}
+.dnm{display:block;font-size:calc(17px*var(--fk,1));font-weight:800;letter-spacing:-.03em;line-height:1.35;color:var(--ink);word-break:keep-all}
+.dds{display:block;font-size:calc(12px*var(--fk,1));font-weight:500;letter-spacing:-.03em;line-height:1.45;color:var(--ink-2);word-break:keep-all}
+.dq{flex:none;min-width:44px;height:34px;padding:0 6px;border-radius:999px;background:#ecd9ae;border:1px solid #8a7048;display:flex;align-items:center;justify-content:center;font-size:calc(14px*var(--fk,1));font-weight:800;color:#1c2824;white-space:nowrap}
+.dc .ck{width:30px;height:30px;margin:0}
+.dc .box{width:30px;height:30px;border-color:#24403c}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;opacity:0}
 .err{font-size:calc(14px*var(--fk,1));color:var(--danger);margin:6px 0 0}
 .row{display:flex;justify-content:space-between;gap:12px;font-size:calc(14px*var(--fk,1));padding:1px 0}
@@ -698,8 +705,15 @@ var LOGO=document.getElementById('logoimg').src;
 var G24=(document.querySelector('img.g24')||{}).src||'';
 
 var steps=['학원 문의','내일배움카드 준비','수강신청','서류준비','결제 및 등록'];
-var docNames=['주민등록등본 1매','졸업증명서 1매','사진 2매'];
-var cur=1, docs=[false,false,false], err='', focusId=null, anim=null;
+var DOC_SVG='<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+var docList=[
+  ['주민등록등본','1통','정부24 (온라인)<br>동사무소 (오프라인) 발급 가능','<path d="M3 11l9-7.5 9 7.5"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/>'],
+  ['졸업증명서','1통','정부24 (온라인)<br>동사무소 (오프라인) 발급 가능','<path d="M2 9l10-4.5L22 9l-10 4.5z"/><path d="M6 11.5V16c0 1.4 2.7 2.8 6 2.8s6-1.400 6-2.800v-4.5"/><path d="M22 9v5.5"/>'],
+  ['증명사진','2장','증명사진,<br>여권사진 가능','<rect x="5" y="2.500" width="14" height="19" rx="2.5"/><circle cx="12" cy="9.500" r="3"/><path d="M7.5 18c.6-2.6 2.4-3.8 4.5-3.8s3.9 1.2 4.5 3.8"/>'],
+  ['내일배움카드','지참','자기 부담금<br>일부 결제 가능','<rect x="2.500" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 9.5h19"/><path d="M6 15h5"/>']
+];
+var docNames=docList.map(function(d){return d[1]==='지참'?d[0]:d[0]+' '+d[1];});
+var cur=1, docs=[false,false,false,false], err='', focusId=null, anim=null;
 /* 원장님이 이 학생에게만 정한 본인 부담금(없으면 null → 기본 금액 표시) */
 var FU_TOTAL=3116000, fuPay=null;
 function fuWon(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,',')+'원';}
@@ -752,7 +766,7 @@ function saveLocalState(){
   try{
     var sv=JSON.parse(st.getItem(STATE_KEY)||'null');
     if(sv&&typeof sv.cur==='number'&&sv.cur>=0&&sv.cur<=steps.length)cur=sv.cur;
-    if(sv&&sv.docs&&sv.docs.length===3)for(var i=0;i<3;i++)docs[i]=!!sv.docs[i];
+    if(sv&&sv.docs&&sv.docs.length>=3)for(var i=0;i<docs.length;i++)docs[i]=!!sv.docs[i];
     if(sv&&sv.seat&&typeof sv.seat==='object'){seat.notified=!!sv.seat.notified;seat.id=String(sv.seat.id||'');seat.at=+sv.seat.at||0;seat.confirmed=!!sv.seat.confirmed;}
   }catch(e){}
 })();
@@ -1083,10 +1097,10 @@ function closePop(){
   },380);
 }
 document.addEventListener('keydown',function(e){if(e.key==='Escape'){var p=document.getElementById('pop');if(p&&!p.hidden)closePop();}});
-function resetAll(){cur=1;docs=[false,false,false];err='';focusId=null;render();}
+function resetAll(){cur=1;docs=[false,false,false,false];err='';focusId=null;render();}
 /* 서류를 하나씩 체크하다가 3개가 모두 체크되면, 잠깐 보여준 뒤 '서류준비'를 자동으로 체크하고 다음 단계로 넘어가요 */
 function pickDoc(k,checked){
-  docs[k]=!!checked;err='';focusId='doc'+k;fuSave({docsDone:docs.map(Boolean)});render();
+  docs[k]=!!checked;err='';focusId='doc'+k;fuSave({docsDone:docs.slice(0,3).map(Boolean)});render();
   if(cur===3&&docs.every(Boolean)){
     setTimeout(function(){
       if(cur===3&&docs.every(Boolean)){anim={done:3,now:4};cur=4;focusId=null;err='';fuSave({cur:cur});render();var ns=document.querySelector('.step.cur');if(ns&&ns.scrollIntoView)try{ns.scrollIntoView({behavior:'smooth',block:'nearest'});}catch(e){}}
@@ -1414,9 +1428,10 @@ function body(i,active){
   if(i===2) return '<p class="sd"><mark class="hl">카드 수령 이후</mark> 수강신청이 가능합니다.</p>';
   if(i===3){
     if(!active) return '<p class="sd">'+docNames.join(' · ')+'</p>';
-    var h='<p class="sd">챙기면서 하나씩 체크하세요.</p><div class="dlist">';
-    for(var k=0;k<3;k++){
-      h+='<label class="dli'+(docs[k]?' on':'')+'"><span class="ck"><input type="checkbox" id="doc'+k+'" autocomplete="off" '+(docs[k]?'checked ':'')+'onchange="pickDoc('+k+',this.checked)" aria-label="'+docNames[k]+' 챙겼어요"><span class="box">'+CHECK+'</span></span><span class="dn">'+docNames[k]+'</span></label>';
+    var h='<p class="sd">등록하실 때 아래 서류를 챙겨 오세요.</p><div class="dlist">';
+    for(var k=0;k<docList.length;k++){
+      var d=docList[k];
+      h+='<label class="dc'+(docs[k]?' on':'')+'"><span class="dic">'+DOC_SVG+d[3]+'</svg></span><span class="dtx"><span class="dno">0'+(k+1)+'</span><span class="dnm">'+d[0]+'</span><span class="dds">'+d[2]+'</span></span><span class="dq">'+d[1]+'</span><span class="ck"><input type="checkbox" id="doc'+k+'" autocomplete="off" '+(docs[k]?'checked ':'')+'onchange="pickDoc('+k+',this.checked)" aria-label="'+docNames[k]+' 챙겼어요"><span class="box">'+CHECK+'</span></span></label>';
     }
     h+='</div>';
     if(err) h+='<p class="err" role="alert">'+err+'</p>';
