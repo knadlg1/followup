@@ -378,6 +378,7 @@ h2{font-size:calc(18px*var(--fk,1));font-weight:700;margin:0 0 10px}
 .row span:first-child{color:var(--ink-2)}
 .row.em{font-weight:700}
 .row.em span:first-child{color:var(--ink)}
+.edited{display:inline-block;margin-right:6px;padding:0 7px;border-radius:999px;background:#fcf0a8;color:#24403c;font-style:normal;font-size:calc(12px*var(--fk,1));font-weight:700;letter-spacing:-.03em;white-space:nowrap;vertical-align:1px}
 
 .done-box{display:flex;align-items:center;gap:12px;background:var(--ok-soft);color:#24403c;border-radius:12px;padding:10px 14px;font-size:calc(16px*var(--fk,1));font-weight:500;margin:4px 0 10px}
 .done-box img{width:56px;height:56px;flex:none}
@@ -715,9 +716,9 @@ var docList=[
 var docNames=docList.map(function(d){return d[1]==='지참'?d[0]:d[0]+' '+d[1];});
 var cur=1, docs=[false,false,false,false], err='', focusId=null, anim=null;
 /* 원장님이 이 학생에게만 정한 본인 부담금(없으면 null → 기본 금액 표시) */
-var FU_TOTAL=3116000, fuPay=null;
+var FU_TOTAL=3116000, FU_SELF=779000, fuPay=null;
 function fuWon(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,',')+'원';}
-function fuPayRows(p){var t=Math.max(FU_TOTAL,p);return '<div class="row"><span>총 수강료</span><span>'+fuWon(t)+'</span></div><div class="row"><span>국비지원</span><span>'+fuWon(t-p)+'</span></div><div class="row em"><span>자비부담금</span><span>'+fuWon(p)+'</span></div>';}
+function fuPayRows(p){var t=Math.max(FU_TOTAL,p);return '<div class="row"><span>총 수강료</span><span>'+fuWon(t)+'</span></div><div class="row"><span>국비지원</span><span>'+fuWon(t-p)+'</span></div><div class="row em"><span>자비부담금</span><span><em class="edited">원장님 수정</em>'+fuWon(p)+'</span></div>';}
 
 /* 학원 전용 사이트 연동: 링크의 ?t=코드로 내 정보를 불러오고, 바뀔 때마다 저장해요.
    코드가 없으면(미리보기) 아무것도 불러오거나 보내지 않아요. 서버 함수: getFollowup / saveFollowup */
@@ -1438,7 +1439,7 @@ function body(i,active){
     return h;
   }
   if(i===4) return '<div style="margin-top:4px">'
-     +(typeof fuPay==='number'?fuPayRows(fuPay):'<div class="row"><span>총 수강료</span><span>3,116,000원</span></div>'
+     +(typeof fuPay==='number'&&fuPay!==FU_SELF?fuPayRows(fuPay):'<div class="row"><span>총 수강료</span><span>3,116,000원</span></div>'
        +'<div class="row"><span>국비지원 75%</span><span>2,337,000원</span></div>'
        +'<div class="row em"><span>자비부담금 25%</span><span>779,000원</span></div>')
      +'<div class="btn2"><button type="button" class="lnk" onclick="openPop(\'notify\',this)">'+notifyBtnLabel()+'</button><button type="button" class="lnk pri" onclick="openPop(\'perk\',this)">특별한 혜택</button></div></div>';
