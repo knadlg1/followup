@@ -226,6 +226,11 @@ h2{font-size:calc(18px*var(--fk,1));font-weight:700;margin:0 0 10px}
 .lnk:active{transform:scale(.99)}
 .sd .hl{background:#fcf0a8;color:#1c2824;font-weight:700;padding:1px 4px;border-radius:4px}
 .btn2{display:flex;gap:8px;margin-top:10px}
+/* 자리 예약은 아직 안 열어요(원장님 지시 2027-01-01): '준비중' + 카톡 문의. 예약 코드(openPop('notify'))는 다시 열 때 쓰려고 남겨 둠 */
+.seatsoon{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:12px;font-size:calc(16px*var(--fk,1));font-weight:700;color:#24403c}
+.seatsoon b{padding:1px 10px;border-radius:999px;background:#f8f1e3;border:1.5px solid #b09068;color:#6b4a00;font-size:calc(13px*var(--fk,1))}
+.seatkk{display:flex;margin-top:8px}
+.seatkk .cb{min-height:52px}
 .btn2 .lnk{flex:1;margin-top:0;min-height:48px;padding:0 10px}
 .popov{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.58);display:flex;justify-content:center;align-items:flex-end;opacity:0;transition:opacity .3s ease}
 .popov.show{opacity:1}
@@ -1629,7 +1634,8 @@ function body(i,active){
      +(typeof fuPay==='number'&&fuPay!==FU_SELF?fuPayRows(fuPay):'<div class="row"><span>총 수강료</span><span>3,116,000원</span></div>'
        +'<div class="row"><span>국비지원 75%</span><span>2,337,000원</span></div>'
        +'<div class="row em"><span>자비부담금 25%</span><span>779,000원</span></div>')
-     +'<div class="btn2"><button type="button" class="lnk" onclick="openPop(\'notify\',this)">'+notifyBtnLabel()+'</button><button type="button" class="lnk pri" onclick="openPop(\'perk\',this)">특별한 혜택</button></div></div>';
+     +'<div class="seatsoon"><span>자리 선택</span><b>준비중</b></div><div class="pbtns seatkk"><a class="cb kk" href="https://open.kakao.com/o/suMJ6Sqd" target="_blank" rel="noopener">'+KAKAO_SVG+'카카오톡으로 문의하기</a></div>'
+     +'<div class="btn2"><button type="button" class="lnk pri" onclick="openPop(\'perk\',this)">특별한 혜택</button></div></div>';
   return '';
 }
 
